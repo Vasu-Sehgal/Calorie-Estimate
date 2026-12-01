@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f7a4d">
+  <title>Plate Log</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Plate Log</h1>
+    <div id="people" class="chips" role="tablist" aria-label="Who is eating"></div>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section id="tab-today" class="tab active">
+      <div class="daynav">
+        <button class="ghost" id="prevDay" aria-label="Previous day">&larr;</button>
+        <input type="date" id="dayPicker">
+        <button class="ghost" id="nextDay" aria-label="Next day">&rarr;</button>
+      </div>
+      <div class="card" id="totals"></div>
+      <div id="meals"></div>
+      <h3>Last 14 days</h3>
+      <div class="card" id="history"></div>
+    </section>
+
+    <!-- ADD -->
+    <section id="tab-add" class="tab">
+      <h2 id="addTitle">Log a plate</h2>
+      <div class="card">
+        <label class="photo-drop" id="photoDrop">
+          <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+          <img id="photoPreview" alt="" hidden>
+          <span id="photoHint">Tap to take a photo of the plate</span>
+        </label>
+        <div class="row">
+          <label>Weight (g)
+            <input type="number" id="weight" inputmode="decimal" min="0" step="1" placeholder="e.g. 420">
+          </label>
+          <label>Meal
+            <select id="slot">
+              <option>breakfast</option><option>lunch</option><option>snack</option><option>dinner</option><option>drink</option>
+            </select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="inclPlate"> Weight includes the plate (<span id="tareLbl">0</span> g)</label>
+        <label>What's on it
+          <textarea id="desc" rows="2" placeholder="e.g. dal tadka, jeera rice, 2 rotis with ghee, cucumber raita"></textarea>
+        </label>
+        <label>Date <input type="date" id="addDate"></label>
+        <button id="estimateBtn" class="primary">Estimate from photo</button>
+        <p class="muted small">Only the photo, weight and description are sent, with your house presets. No names.</p>
+      </div>
+
+      <details class="card" id="potBox">
+        <summary>Or build it from today's pots</summary>
+        <div id="potRows"></div>
+        <button class="ghost" id="addPotRow">+ Add a pot portion</button>
+        <button class="secondary" id="usePots">Use these numbers</button>
+      </details>
+
+      <div class="card" id="result" hidden>
+        <div class="result-head"><strong>Estimate</strong> <span id="conf" class="pill"></span></div>
+        <table class="items" id="items"></table>
+        <ul id="assumptions" class="small muted"></ul>
+      </div>
+
+      <div class="card">
+        <strong>Nutrition for this plate</strong> <span class="muted small">(edit anything)</span>
+        <div class="grid" id="nutrientFields"></div>
+        <div id="partnerBox" hidden>
+          <label class="check"><input type="checkbox" id="alsoPartner"> Also log the same dish for <span id="partnerName"></span></label>
+          <label id="partnerWeightLbl" hidden>Their plate weight (g)
+            <input type="number" id="partnerWeight" inputmode="decimal" min="0">
+          </label>
+        </div>
+        <div class="row">
+          <button id="saveBtn" class="primary">Save</button>
+          <button id="cancelEdit" class="ghost" hidden>Cancel edit</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- POTS -->
+    <section id="tab-pots" class="tab">
+      <h2>Pots</h2>
+      <p class="muted small">Cooked a big pot? Log what went in once, weigh the cooked pot, and each plate is worked out from its share of the weight. No photo needed per plate.</p>
+      <div class="card">
+        <label>Dish <input id="potName" placeholder="e.g. Rajma"></label>
+        <label>What went in (raw weights)
+          <textarea id="potIngr" rows="6" placeholder="250 g dry rajma&#10;2 onions (300 g)&#10;3 tomatoes (250 g)&#10;3 tbsp mustard oil&#10;1.5 tsp salt&#10;spices"></textarea>
+        </label>
+        <label>Cooked weight of the whole pot (g)
+          <input type="number" id="potWeight" inputmode="decimal" placeholder="weigh the pot, minus the empty pot">
+        </label>
+        <button id="potSave" class="primary">Estimate and save pot</button>
+      </div>
+      <div id="potList"></div>
+    </section>
+
+    <!-- PRESETS -->
+    <section id="tab-presets" class="tab">
+      <h2>House presets</h2>
+      <p class="muted small">How your kitchen cooks. These go to the estimator with every plate, so it can account for the oil, sugar and salt it can't see.</p>
+      <div class="card">
+        <label>Empty plate weight (g)
+          <input type="number" id="tare" inputmode="decimal">
+        </label>
+        <label>House notes
+          <textarea id="houseNotes" rows="3"></textarea>
+        </label>
+      </div>
+      <div id="presetList"></div>
+      <div class="row sticky-actions">
+        <button id="savePresets" class="primary">Save presets</button>
+        <button id="previewCtx" class="ghost">See what's sent</button>
+      </div>
+      <pre id="ctxPreview" class="card small" hidden></pre>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <h2>People and goals</h2>
+      <div id="peopleForm"></div>
+      <p class="muted small" id="modelInfo"></p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="today" class="active">Today</button>
+    <button data-tab="add">+ Plate</button>
+    <button data-tab="pots">Pots</button>
+    <button data-tab="presets">Presets</button>
+    <button data-tab="settings">People</button>
+  </nav>
+
+  <div id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

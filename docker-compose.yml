@@ -1,0 +1,17 @@
+services:
+  calorie-estimate:
+    build: .
+    image: calorie-estimate:latest
+    container_name: calorie-estimate
+    restart: unless-stopped
+    # Runs as your host user so ./data stays owned by you (see `id -u` / `id -g`).
+    user: "${PUID:-1000}:${PGID:-1000}"
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    ports:
+      # Bind to your Tailscale IP so it is only reachable on the tailnet,
+      # e.g. "100.101.102.103:8000:8000". Set TAILSCALE_IP in .env.
+      - "${TAILSCALE_IP:-127.0.0.1}:${PORT:-8000}:8000"
